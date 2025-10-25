@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Professeur - Résultats Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Résultats des étudiants</h1>
+    <table border="1" id="resultsTable" style="width:100%; text-align:center;">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Score</th>
+          <th>Réponses</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <br>
+    <button id="downloadCsvBtn">Télécharger CSV</button>
+  </div>
+
+  <script>
+    const tableBody = document.querySelector("#resultsTable tbody");
+    const downloadBtn = document.getElementById("downloadCsvBtn");
+
+    const results = JSON.parse(localStorage.getItem("quizResults") || "[]");
+
+    if (results.length === 0) {
+      tableBody.innerHTML = "<tr><td colspan='4'>Aucun résultat trouvé</td></tr>";
+    } else {
+      results.forEach(r => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${r.name}</td>
+          <td>${r.score}</td>
+          <td>${r.answers.join(" | ")}</td>
+          <td>${r.date}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    downloadBtn.addEventListener("click", () => {
+      if (results.length === 0) {
+        alert("Aucun résultat à télécharger !");
+        return;
+      }
+
+      let csv = "Nom,Score,Réponses,Date\n";
+      results.forEach(r => {
+        csv += `${r.name},${r.score},"${r.answers.join(" | ")}",${r.date}\n`;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "resultats_etudiants.csv";
+      a.click();
+    });
+  </script>
+</body>
+</html>
